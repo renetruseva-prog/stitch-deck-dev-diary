@@ -1,69 +1,75 @@
 /*
   STITCH DECK — DEV DIARY ENTRIES
   ================================
-  Add a new entry at the TOP of the list every day you work.
-  Copy the template below, fill it in, save, commit, push. Done.
+  Each entry is a Markdown file in /posts.
+  To add one:
+    1. Copy posts/_template.md to posts/YYYY-MM-DD-short-title.md and fill it in.
+    2. Add the file name to the list in posts/index.json.
+    3. Save, commit, push. Done.
 
-  Every list item can be plain text:          "Read the Raspberry Pi docs"
-  or a link:                                   { text: "Raspberry Pi docs", url: "https://..." }
-  Images go in /assets:                        images: [{ src: "assets/photo.jpg", alt: "What it shows" }]
-  Benchmarks (optional) are rows in a table:   benchmarks: [{ option: "Pi 5", notes: "Fast, needs active cooling", verdict: "Pick" }]
-
-  TEMPLATE — copy from { to }, and keep the comma between entries:
-
-  {
-    date: "2026-12-09",
-    title: "Short title of what you did today",
-    tags: ["research"],
-    summary: "One or two sentences: what happened today.",
-    resources: [],      // 1. Which resources did you consult?
-    feedback: [],       // 2. What feedback did you receive?
-    tech: [],           // 3. Which technologies did you investigate?
-    benchmarks: [],     //    ...and benchmarks (optional)
-    stuck: [],          // 4. What difficulties did you encounter? What are you stuck on?
-    next: [],           // 5. Plan of action for the next step? What would you do differently?
-    images: []
-  },
+  The page loads posts with fetch(), so open it through a web server
+  (GitHub Pages, or `python3 -m http.server` locally), not by double-clicking index.html.
 */
 
-window.POSTS = [
-  {
-    date: "2026-12-07",
-    title: "From idea to pitch",
-    tags: ["pitch", "research", "planning"],
-    summary: "Turned my idea into a concrete plan: a handheld cyberdeck where I draw embroidery patterns on a grid, save them in a gallery and send them to an embroidery machine. Built my pitch deck, research question and a 9-week planning.",
-    resources: [
-      "The passion project briefing (research question, blog and GitHub requirements)",
-      "Pixel-art editors in the browser: how a grid drawing tool works",
-      "Grid charts and cross-stitch charts: symbols, colour legends, how a pattern is read",
-      "Crochet tapestry by @destiny.makes: grid art turned into yarn",
-      "Korean knitting games: playful, tactile feedback I want for my own interface",
-      "Claude (AI assistant) to structure the pitch deck, research question and planning"
-    ],
-    feedback: [
-      "No coach feedback yet: the pitch is tomorrow. Feedback from the pitch goes in the next entry."
-    ],
-    tech: [
-      "Cyberdeck: a self-built portable computer, usually a single-board computer + screen + battery in a custom case",
-      "Single-board computers (Raspberry Pi as the main candidate) to run the editor",
-      "Embroidery file formats: .PES (Brother) and .DST (Tajima) are common, still need to check which my machine reads",
-      "Figma for the UI design before I code it"
-    ],
-    benchmarks: [],
-    stuck: [
-      "I don't know yet which embroidery machine I'll have access to, and the file format depends on it",
-      "Scope: hardware, an editor app and a machine pipeline in 9 weeks is a lot, so I need to keep each sprint small",
-      "The jury date (7 February) is a Sunday: need to double-check it"
-    ],
-    next: [
-      "Pitch presentation on 8 December",
-      "Set up the public GitHub repo, project board and milestones",
-      "Compare single-board computers and touchscreens, and order parts by Friday 11 December",
-      "Find out which embroidery machine I can use and which file format it needs"
-    ],
-    images: [
-      { src: "assets/pixelart_editor.png", alt: "Pixel-art editor with a heart drawn on a grid" },
-      { src: "assets/crochet_tapestry.png", alt: "Crochet tapestry wall hanging by @destiny.makes" }
-    ]
+(() => {
+  const SECTIONS = [
+    [/resource/, "resources"], [/feedback/, "feedback"], [/benchmark/, "benchmarks"],
+    [/tech/, "tech"], [/stuck|difficult/, "stuck"], [/next|plan/, "next"], [/image|photo|picture/, "images"]
+  ];
+  const LINK_ONLY = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
+  const IMG = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+  const cells = line => line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+
+  function parsePost(md) {
+    md = md.replace(/\r\n?/g, "\n").replace(/<!--[\s\S]*?-->/g, "");
+    const post = { tags: [], resources: [], feedback: [], tech: [], benchmarks: [], stuck: [], next: [], images: [] };
+
+    const fm = md.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (fm) {
+      for (const line of fm[1].split("\n")) {
+        const m = line.match(/^(\w+):\s*(.*)$/);
+        if (!m) continue;
+        const [, k, v] = m;
+        post[k] = k === "tags" ? v.replace(/^\[|\]$/g, "").split(",").map(t => t.trim()).filter(Boolean) : v.trim().replace(/^["']|["']$/g, "");
+      }
+      md = md.slice(fm[0].length);
+    }
+
+    let field = null, intro = [], tableRows = 0;
+    for (const raw of md.split("\n")) {
+      const line = raw.trim();
+      const h = line.match(/^#{1,6}\s+(.*)$/);
+      if (h) { const s = SECTIONS.find(([re]) => re.test(h[1].toLowerCase())); field = s ? s[1] : "_skip"; tableRows = 0; continue; }
+      if (!line) continue;
+      if (!field) { intro.push(line); continue; }
+      if (field === "_skip") continue;
+
+      if (field === "images") {
+        for (const m of line.matchAll(IMG)) post.images.push({ alt: m[1], src: m[2] });
+      } else if (field === "benchmarks") {
+        if (!line.startsWith("|") || /^\|[\s:|-]+\|?$/.test(line)) continue;
+        if (tableRows++ === 0) continue; // header row
+        const [option, notes, verdict] = cells(line);
+        post.benchmarks.push({ option, notes, verdict });
+      } else {
+        const li = line.match(/^[-*+]\s+(.*)$/);
+        if (!li) continue;
+        const text = li[1].trim(), link = text.match(LINK_ONLY);
+        post[field].push(link ? { text: link[1], url: link[2] } : text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1"));
+      }
+    }
+    if (!post.summary && intro.length) post.summary = intro.join(" ");
+    return post;
   }
-];
+
+  window.loadPosts = async () => {
+    const files = await fetch("posts/index.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("posts/index.json: " + r.status); return r.json(); });
+    const posts = await Promise.all(files.map(f =>
+      fetch("posts/" + f, { cache: "no-cache" })
+        .then(r => { if (!r.ok) throw new Error(f + ": " + r.status); return r.text(); })
+        .then(parsePost)
+        .catch(err => { console.warn("Skipped post", err); return null; })
+    ));
+    return posts.filter(Boolean);
+  };
+})();
