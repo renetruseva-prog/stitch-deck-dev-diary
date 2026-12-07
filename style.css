@@ -1,6 +1,6 @@
 /* VOICE: warm maker's notebook, honest and practical.
    IDEA: a cross-stitch chart: graph-paper ground, a floss key for the five diary questions.
-   PICTURE: the project calendar as a stitch grid, 9 weeks x 7 days; every diary day is a stitched X, jury day a heart.
+   PICTURE: the project calendar as a stitch grid, 6 weeks x 7 days (28 Dec to 7 Feb); every diary day is a stitched X, jury day a heart.
    COLOUR and TYPE: linen + plum ink + coral thread, mint support; Pixelify Sans titles, DM Sans text.
    LAYOUT: top bar, hero with stitch calendar, filters, entry cards; research page as one calm column. */
 :root{color-scheme:light dark;
@@ -93,8 +93,6 @@ table.bm{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
 .blk h2 span{color:var(--coral-t);font-size:20px}
 .blk p{margin:0 0 12px;color:var(--soft)}
 .blk .rqbox{background:var(--coral);color:#1C1830;border-radius:8px;padding:20px 22px;margin:16px 0;font-size:19px;font-weight:500;line-height:1.45}
-.count{font-size:14px;color:var(--soft);display:flex;align-items:center;gap:10px}
-.meter{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden;max-width:240px}.meter i{display:block;height:100%;background:var(--mint)}
 .dl{width:100%;border-collapse:collapse;font-size:15.5px}
 .dl th,.dl td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .dl th{font-size:13px;color:var(--soft);font-weight:500}

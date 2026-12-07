@@ -29,7 +29,7 @@
 <div class="stats" id="stats"></div>
 </div>
 <figure class="chart" style="margin:0">
-<h2>Project calendar <small>7 Dec 2026 to 7 Feb 2027</small></h2>
+<h2>Project calendar <small>28 Dec 2026 to 7 Feb 2027</small></h2>
 <div class="cal" id="cal" role="grid" aria-label="Project calendar, one cell per day"></div>
 <div class="key">
 <span><i class="sw" style="background:light-dark(#FBE3DD,#3A2236);border-color:var(--coral)"></i>Diary entry</span>
@@ -77,7 +77,6 @@
 <p class="rqbox">Research question: How can I design and build a handheld device with a touch-friendly pattern editor that turns a hand-drawn grid design into a machine-readable embroidery file and sends it to a real embroidery machine?</p>
 <p>Along the way I explore hardware I haven’t touched in the curriculum (a single-board computer, display, power and enclosure), interface design for a small touchscreen, and how grid pixels become stitch data and embroidery file formats.</p>
 </div>
-<p class="count"><span id="chars"></span><span class="meter"><i id="meter"></i></span></p>
 </section>
 
 <section class="blk">
@@ -88,11 +87,9 @@
 <tr><td>Figma file</td><td>UI design</td><td>Wireframes, high-fidelity screens and a clickable prototype of the editor</td></tr>
 <tr><td>Source code</td><td>Editor app</td><td>Public GitHub repo: grid editor, palette, tools, save/load and gallery</td></tr>
 <tr><td>Export module</td><td>Grid → stitches</td><td>Code that turns a grid into a .PES / .DST embroidery file</td></tr>
-<tr><td>Prototype</td><td>The cyberdeck</td><td>Raspberry Pi, touchscreen and battery, built and working</td></tr>
-<tr><td>3D files (.STL)</td><td>Enclosure</td><td>Printable case design, plus photos of each version</td></tr>
-<tr><td>PDF</td><td>Build guide</td><td>Parts list with costs, wiring diagram and assembly steps</td></tr>
-<tr><td>Fabric</td><td>3 stitched pieces</td><td>Patterns drawn on the deck and stitched by the machine</td></tr>
-<tr><td>Blog + video</td><td>Process &amp; demo</td><td>This dev diary, the GitHub project board and a demo video</td></tr>
+<tr><td>Showcase video</td><td>MP4 file</td><td>A short showcase video of my project and how it works</td></tr>
+<tr><td>PDF</td><td>Build file</td><td>A PDF breaking down costs, wiring diagram and assembly steps</td></tr>
+<tr><td>Blog + demo video</td><td>Process &amp; demo</td><td>Weekly dev diary, public repo with a project board, final demo on video</td></tr>
 </tbody>
 </table>
 </section>
@@ -124,18 +121,15 @@
 (async () => {
 let loaded = [], loadError = false;
 try { loaded = await window.loadPosts(); } catch (err) { loadError = true; console.error(err); }
-const START = new Date(2026, 11, 7), JURY = new Date(2027, 1, 7), DAY = 864e5;
+const START = new Date(2026, 11, 28), JURY = new Date(2027, 1, 7), DAY = 864e5;
+const WEEKS = 6, DAYS = WEEKS * 7;
 const SPRINTS = [
-  ["0", "7–8 Dec", "Pitch", "8 Dec: pitch. Blog live, GitHub repo + board set up", "2026-12-07", "2026-12-08"],
-  ["1", "9–13 Dec", "Research & ordering", "Compare single-board computers + screens, research .PES/.DST, confirm machine. Order parts by Fri 11 Dec", "2026-12-09", "2026-12-13"],
-  ["2", "14–20 Dec", "Design + first code", "Figma wireframes. Browser prototype: a grid you can colour. Test writing an embroidery file", "2026-12-14", "2026-12-20"],
-  ["3", "21–27 Dec", "Editor basics (holiday)", "Palette, fill, erase, undo. Figma high-fidelity screens", "2026-12-21", "2026-12-27"],
-  ["4", "28 Dec–3 Jan", "Save & gallery (holiday)", "Save/load templates, gallery view. Figma clickable prototype done", "2026-12-28", "2027-01-03"],
-  ["5", "4–10 Jan", "Hardware up and running", "Pi + touchscreen working, editor on the device. Milestone 1: the editor runs on the deck", "2027-01-04", "2027-01-10"],
-  ["6", "11–17 Jan", "Grid → machine", "Export module, first real stitch-out. Milestone 2: first embroidery from the deck", "2027-01-11", "2027-01-17"],
-  ["7", "18–24 Jan", "Enclosure & power", "Model and print the case (.STL), fit the battery, UI iteration", "2027-01-18", "2027-01-24"],
-  ["8", "25–31 Jan", "Polish & stitch", "Bug fixes, UI polish, 3 final pieces, build guide PDF. Sun 31 Jan: feature freeze", "2027-01-25", "2027-01-31"],
-  ["9", "1–5 Feb", "Presentation", "Test presentation for coach (2 or 3 Feb), demo video, final post. Fri 5 Feb: hand in", "2027-02-01", "2027-02-05"]
+  ["1", "28 Dec–3 Jan", "Research & ordering", "Compare single-board computers + screens, research .PES/.DST, confirm machine. Order parts by Wed 30 Dec. Figma wireframes", "2026-12-28", "2027-01-03"],
+  ["2", "4–10 Jan", "Design + editor prototype", "Figma high-fidelity screens. Browser prototype: a grid you can colour, with palette, fill, erase and undo", "2027-01-04", "2027-01-10"],
+  ["3", "11–17 Jan", "Save, gallery & hardware", "Save/load templates, gallery view. Pi + touchscreen working. Milestone 1: the editor runs on the deck", "2027-01-11", "2027-01-17"],
+  ["4", "18–24 Jan", "Grid → machine", "Export module, first real stitch-out. Milestone 2: first embroidery from the deck", "2027-01-18", "2027-01-24"],
+  ["5", "25–31 Jan", "Enclosure & polish", "Model and print the case (.STL), fit the battery, bug fixes, UI polish, 3 final pieces. Sun 31 Jan: feature freeze", "2027-01-25", "2027-01-31"],
+  ["6", "1–5 Feb", "Presentation", "Test presentation for coach (2 or 3 Feb), build guide PDF, demo video, final post. Fri 5 Feb: hand in", "2027-02-01", "2027-02-05"]
 ];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const parse = s => { const [y,m,d] = String(s).split("-").map(Number); return new Date(y, m-1, d); };
@@ -147,11 +141,11 @@ const byDate = new Set(posts.map(p => p.date));
 const sprintOf = d => SPRINTS.find(s => d >= parse(s[4]) && d <= parse(s[5]));
 
 /* stats */
-const dayNo = Math.min(63, Math.max(0, Math.round((today - START)/DAY) + 1));
+const dayNo = Math.min(DAYS, Math.max(0, Math.round((today - START)/DAY) + 1));
 const left = Math.max(0, Math.round((JURY - today)/DAY));
 const cur = sprintOf(today);
 document.getElementById("stats").innerHTML = [
-  [today < START ? "–" : `${dayNo}/63`, "Project day"],
+  [today < START ? "–" : `${dayNo}/${DAYS}`, "Project day"],
   [posts.length, posts.length === 1 ? "Diary entry" : "Diary entries"],
   [left, left === 1 ? "Day to the jury" : "Days to the jury"],
   [cur ? `Sprint ${cur[0]}` : (today > JURY ? "Done" : "–"), cur ? esc(cur[2]) : "Current sprint"]
@@ -160,10 +154,10 @@ document.getElementById("stats").innerHTML = [
 /* stitch calendar */
 const cal = document.getElementById("cal");
 let html = "<span></span>" + ["M","T","W","T","F","S","S"].map(d => `<span class="hd">${d}</span>`).join("");
-for (let w = 0; w < 9; w++) {
+for (let w = 0; w < WEEKS; w++) {
   html += `<span class="wk" title="Week ${w+1}">W${w+1}</span>`;
   for (let i = 0; i < 7; i++) {
-    const d = new Date(2026, 11, 7 + w*7 + i), k = key(d);
+    const d = new Date(START.getFullYear(), START.getMonth(), START.getDate() + w*7 + i), k = key(d);
     const cls = ["cell"]; if (d <= today) cls.push("past"); if (byDate.has(k)) cls.push("done");
     if (+d === +today) cls.push("today"); if (+d === +JURY) cls.push("jury");
     const label = `${fmt(d)}${byDate.has(k) ? ", diary entry" : ""}${+d === +JURY ? ", final jury" : ""}`;
@@ -207,7 +201,7 @@ function renderEntries() {
     const d = parse(p.date), n = Math.round((d - START)/DAY) + 1, sp = sprintOf(d);
     return `<article class="entry" id="e-${esc(p.date)}">
       <div class="e-head">
-        <div class="e-meta"><b>Day ${n}</b><span>${esc(fmt(d))}</span>${sp ? `<span>Sprint ${esc(sp[0])}: ${esc(sp[2])}</span>` : ""}</div>
+        <div class="e-meta"><b>${n >= 1 ? `Day ${n}` : "Before the start"}</b><span>${esc(fmt(d))}</span>${sp ? `<span>Sprint ${esc(sp[0])}: ${esc(sp[2])}</span>` : ""}</div>
         <h2>${esc(p.title)}</h2>${p.summary ? `<p>${esc(p.summary)}</p>` : ""}
         ${(p.tags||[]).length ? `<div class="e-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : ""}
       </div>
@@ -219,10 +213,6 @@ function renderEntries() {
 renderTags(); renderEntries();
 
 /* research page */
-const st = [...document.querySelectorAll("#statement p")].map(e => e.textContent.trim()).join("\n\n");
-const n = st.length;
-document.getElementById("chars").textContent = `${n} / 1000 characters`;
-document.getElementById("meter").style.width = Math.min(100, n/10) + "%";
 document.querySelector("#plan tbody").innerHTML = SPRINTS.map(s => `<tr class="${cur && cur[0] === s[0] ? "now" : ""}"><td>${esc(s[0])}</td><td style="white-space:nowrap">${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`).join("")
   + `<tr><td>★</td><td style="white-space:nowrap">Sun 7 Feb</td><td>Final jury</td><td></td></tr>`;
 
